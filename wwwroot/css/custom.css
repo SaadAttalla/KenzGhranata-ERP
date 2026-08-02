@@ -1,0 +1,12 @@
+body {
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.brand-text {
+    font-weight: bold;
+}
+
+.dashboard-title {
+    font-size: 28px;
+    font-weight: 600;
+}

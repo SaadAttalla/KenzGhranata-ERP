@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Kenz Ghranata Register</title>
+
+    <link rel="stylesheet" href="dist/css/adminlte.min.css">
+    <link rel="stylesheet" href="plugins/fontawesome-free/css/all.min.css">
+
+</head>
+
+<body class="hold-transition register-page">
+
+
+<div class="register-box">
+
+    <div class="card">
+
+        <div class="card-body register-card-body">
+
+            <h3 class="text-center">
+                Kenz Ghranata
+            </h3>
+
+            <p class="login-box-msg">
+                Create new account
+            </p>
+
+
+            <input id="fullName"
+                   class="form-control mb-3"
+                   placeholder="Full Name">
+
+
+            <input id="email"
+                   type="email"
+                   class="form-control mb-3"
+                   placeholder="Email">
+
+
+            <input id="password"
+                   type="password"
+                   class="form-control mb-3"
+                   placeholder="Password">
+
+
+            <button onclick="register()"
+                    class="btn btn-primary btn-block">
+                Register
+            </button>
+
+
+            <p id="message"
+               class="text-center mt-3">
+            </p>
+
+
+            <a href="login.html">
+                Already have account? Login
+            </a>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+async function register(){
+
+    let fullName =
+        document.getElementById("fullName").value;
+
+    let email =
+        document.getElementById("email").value;
+
+    let password =
+        document.getElementById("password").value;
+
+
+    let response = await fetch(
+        "/api/auth/register",
+        {
+            method:"POST",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body:JSON.stringify({
+
+                fullName: fullName,
+                email: email,
+                password: password
+
+            })
+        }
+    );
+
+
+    if(response.ok){
+
+        document.getElementById("message")
+        .innerHTML =
+        "Account created successfully ✅";
+
+
+        setTimeout(()=>{
+            window.location.href="login.html";
+        },1500);
+
+    }
+    else{
+
+        let error = await response.text();
+
+        document.getElementById("message")
+        .innerText = error;
+
+    }
+
+}
+
+</script>
+
+
+</body>
+
+</html>
