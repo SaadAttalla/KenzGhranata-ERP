@@ -1,5 +1,7 @@
 using System.Text;
 using KenzGhranata.API.Data;
+using Elastic.Clients.Elasticsearch;
+using Elastic.Transport;
 using KenzGhranata.API.Models;
 using KenzGhranata.API.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -14,6 +16,16 @@ builder.Services.AddControllers();
 // Services
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<JwtService>();
+// Elasticsearch Connection
+var elasticEndpoint = builder.Configuration["Elasticsearch:Endpoint"];
+var elasticApiKey = builder.Configuration["Elasticsearch:ApiKey"];
+
+var elasticSettings = new ElasticsearchClientSettings(
+    new Uri(elasticEndpoint!))
+    .Authentication(new ApiKey(elasticApiKey!));
+
+builder.Services.AddSingleton(
+    new ElasticsearchClient(elasticSettings));
 
 // OpenAPI
 builder.Services.AddOpenApi();
@@ -21,7 +33,6 @@ builder.Services.AddOpenApi();
 // Database
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite("Data Source=kenz.db"));
-
 
 // JWT Authentication
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -40,12 +51,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-
 builder.Services.AddAuthorization();
 
-
 var app = builder.Build();
-
 
 // ===========================
 // Seed Roles
@@ -73,13 +81,11 @@ using (var scope = app.Services.CreateScope())
     db.SaveChanges();
 }
 
-
 // OpenAPI
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
-
 
 // ===========================
 // Frontend (AdminLTE)
@@ -90,7 +96,6 @@ app.UseDefaultFiles();
 
 app.UseStaticFiles();
 
-
 // ===========================
 // Security
 // ===========================
@@ -98,11 +103,21 @@ app.UseAuthentication();
 
 app.UseAuthorization();
 
-
 // ===========================
 // API Controllers
 // ===========================
 app.MapControllers();
+app.MapGet("/elasticsearch-check", async (
+    ElasticsearchClient elasticClient) =>
+{
+    var response = await elasticClient.PingAsync();
 
+    if (response.IsValidResponse)
+    {
+        return Results.Ok("Connected to Elasticsearch successfully!");
+    }
+
+    return Results.Problem("Elasticsearch connection failed.");
+});
 
 app.Run();
