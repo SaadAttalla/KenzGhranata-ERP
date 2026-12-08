@@ -8,7 +8,7 @@ on:
     branches: [development, main]
 
 jobs:
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
 
     steps:
@@ -21,7 +21,10 @@ jobs:
           dotnet-version: 9.0.x
 
       - name: Restore dependencies
-        run: dotnet restore KenzGhranata.API.csproj
+        run: dotnet restore KenzGhranata.sln
 
       - name: Build application
-        run: dotnet build KenzGhranata.API.csproj --configuration Release --no-restore
+        run: dotnet build KenzGhranata.sln --configuration Release --no-restore
+
+      - name: Run tests
+        run: dotnet test KenzGhranata.sln --configuration Release --no-build
