@@ -1,3 +1,4 @@
+
 using KenzGhranata.API.DTOs;
 using KenzGhranata.API.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -9,14 +10,10 @@ namespace KenzGhranata.API.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly AuthService _authService;
-    private readonly JwtService _jwtService;
 
-    public AuthController(
-        AuthService authService,
-        JwtService jwtService)
+    public AuthController(AuthService authService)
     {
         _authService = authService;
-        _jwtService = jwtService;
     }
 
     [HttpPost("register")]
@@ -25,7 +22,7 @@ public class AuthController : ControllerBase
         var user = await _authService.Register(dto);
 
         if (user == null)
-            return BadRequest("Email already exists.");
+            return BadRequest("Email already exists");
 
         return Ok(new
         {
@@ -41,14 +38,14 @@ public class AuthController : ControllerBase
         var user = await _authService.Login(dto);
 
         if (user == null)
-            return Unauthorized("Invalid email or password.");
-
-        var token = _jwtService.GenerateToken(user);
+            return Unauthorized("Invalid email or password");
 
         return Ok(new
         {
             message = "Login successful",
-            token
+            user.Id,
+            user.FullName,
+            role = user.Role?.Name
         });
     }
 }

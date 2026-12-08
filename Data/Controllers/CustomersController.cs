@@ -10,11 +10,15 @@ namespace KenzGhranata.API.Controllers;
 public class CustomersController : ControllerBase
 {
     private readonly ApplicationDbContext _db;
+private readonly ILogger<CustomersController> _logger;
 
-    public CustomersController(ApplicationDbContext db)
-    {
-        _db = db;
-    }
+public CustomersController(
+    ApplicationDbContext db,
+    ILogger<CustomersController> logger)
+{
+    _db = db;
+    _logger = logger;
+}
 
     // GET: api/customers
     [HttpGet]
@@ -27,15 +31,26 @@ public class CustomersController : ControllerBase
 
     // GET: api/customers/5
     [HttpGet("{id}")]
-    public async Task<IActionResult> GetById(int id)
+public async Task<IActionResult> GetById(int id)
+{
+    _logger.LogInformation(
+        "Getting customer with ID {CustomerId}", id);
+
+    var customer = await _db.Customers.FindAsync(id);
+
+    if (customer == null)
     {
-        var customer = await _db.Customers.FindAsync(id);
+        _logger.LogWarning(
+            "Customer with ID {CustomerId} was not found", id);
 
-        if (customer == null)
-            return NotFound();
-
-        return Ok(customer);
+        return NotFound();
     }
+
+    _logger.LogInformation(
+        "Customer with ID {CustomerId} retrieved successfully", id);
+
+    return Ok(customer);
+}
 
     // POST: api/customers
     [HttpPost]
